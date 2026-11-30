@@ -1,6 +1,6 @@
 // ============================================================
 // SERVICE WORKER - YASSA Mobile PWA
-// Versi: 1.1.52-SPLIT-FILES
+// Versi: 1.1.53-SPLIT-FILES
 // URL: https://yassa-mobile.github.io/yassamobile/
 // ============================================================
 // 🚀 SUMBER TUNGGAL NOMOR VERSI APLIKASI (dibaca oleh index.html)
