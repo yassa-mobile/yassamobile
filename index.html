@@ -2,6 +2,8 @@
 <html lang="id" class="dark">
   <head>
     <script>
+      // Pasang penerima pesan "pindah tab" dari Hub SEDINI mungkin (sebelum React tampil),
+      // supaya permintaan tab KK dari Hub tidak terlewat dan layar tidak sempat mampir ke Beranda.
       (function () {
         try {
           var emb = new URLSearchParams(window.location.search).get("embed") === "1";
@@ -41,15 +43,21 @@
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
 
+    <!-- META TAGS PROGRESSIVE WEB APP (PWA) -->
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="YASSA App" />
     <meta name="theme-color" content="#090D16" />
+    <!-- Beri tahu browser: halaman sudah punya mode gelap sendiri (cegah force-dark HP membalik warna) -->
+    <meta name="color-scheme" content="dark light" />
+    <style>:root{color-scheme:light}:root.dark{color-scheme:dark}</style>
     <link rel="apple-touch-icon" href="https://lh3.googleusercontent.com/d/1FZSJmTNsFSIverDEQz5EIkjPvfOwj8Qp" />
     <link rel="icon" sizes="192x192" href="https://lh3.googleusercontent.com/d/1FZSJmTNsFSIverDEQz5EIkjPvfOwj8Qp" />
     <link rel="icon" sizes="512x512" href="https://lh3.googleusercontent.com/d/1FZSJmTNsFSIverDEQz5EIkjPvfOwj8Qp" />
+    <link rel="manifest" href="manifest.json" />
 
+    <!-- Google Fonts: Plus Jakarta Sans + JetBrains Mono -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -57,59 +65,77 @@
       rel="stylesheet"
     />
 
+    <!-- Google Identity Services (Untuk Mesin Login Google) -->
     <script src="https://accounts.google.com/gsi/client" async defer></script>
 
     <style>.network-status-banner{z-index:100000;text-align:center;justify-content:center;align-items:center;gap:8px;padding:9px 16px;font-family:Plus Jakarta Sans,sans-serif;font-size:12px;font-weight:700;transition:transform .3s;display:flex;position:fixed;top:0;left:0;right:0;transform:translateY(-100%);box-shadow:0 2px 10px #00000059}.network-status-banner.show{transform:translateY(0)}.network-status-banner.offline{color:#fff;background:#dc2626}.network-status-banner.online{color:#fff;background:#16a34a}@media print{.network-status-banner{display:none!important}}@keyframes yassaLoadingBar{0%{transform:translate(-100%)}50%{transform:translate(100%)}to{transform:translate(-100%)}}</style>
-
-    <script id="yassa-cetak-rekap">
-      window.yassaCetakRekap = function (o) {
-        var esc = function (t) {
-          return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) {
-            return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
-          });
-        };
-        var tgl = new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
-        var al = function (i) { return i === 0 ? 'text-align:left' : 'text-align:right'; };
-        var head = '<tr>' + o.kolom.map(function (k, i) { return '<th style="' + al(i) + '">' + esc(k) + '</th>'; }).join('') + '</tr>';
-        var body = (o.baris || []).map(function (r, ri) {
-          var bold = (o.tebal || []).indexOf(ri) > -1, bg = (o.warna || {})[ri];
-          return '<tr' + (bold ? ' class="b"' : '') + (bg ? ' style="background:' + bg + '"' : '') + '>' +
-            r.map(function (c, i) { return '<td style="' + al(i) + '">' + esc(c) + '</td>'; }).join('') + '</tr>';
-        }).join('');
-        var css = '@page{size:A4 portrait;margin:14mm}*{box-sizing:border-box}body{font-family:Arial,Helvetica,sans-serif;color:#0f172a;font-size:11pt;margin:0}' +
-          '.kop{text-align:center}.kop h1{font-size:17pt;letter-spacing:1px;margin:0 0 3px;font-weight:900}.kop p{margin:0;font-size:8.5pt;font-weight:700}' +
-          '.r1{border-top:1.5px solid #0f172a;margin:8px 0 2px}.r2{border-top:3px solid #0f172a;margin:0 0 12px}' +
-          'h2{font-size:13pt;margin:0 0 4px;text-transform:uppercase;letter-spacing:.5px}.info{font-size:9.5pt;color:#334155;margin:0 0 12px}' +
-          'table{width:100%;border-collapse:collapse;font-size:10.5pt}th,td{border:1px solid #334155;padding:5px 8px}' +
-          'th{background:#e2e8f0;-webkit-print-color-adjust:exact;print-color-adjust:exact}tr{page-break-inside:avoid}' +
-          '.b td{font-weight:700;-webkit-print-color-adjust:exact;print-color-adjust:exact}.cat{font-size:9pt;color:#475569;margin-top:10px}.ft{margin-top:14px;font-size:8.5pt;color:#64748b}';
-        var html = '<!doctype html><html lang="id"><head><meta charset="utf-8"><title>' + esc(o.judul) + '</title><style>' + css + '</style><\/head><body>' +
-          '<div class="kop"><h1>YAYASAN SALAM SATU ASPAL</h1>' +
-          '<p>Jalan H. Mean Raya No. 72 RT 001 RW 002 Kelurahan Karang Timur Kecamatan Karang Tengah Kota Tangerang Provinsi Banten 15157 · 081385009062</p>' +
-          '<p>Email: info@yayasansalamsatuaspal.com | Website: yayasansalamsatuaspal.com</p></div><div class="r1"></div><div class="r2"></div>' +
-          '<h2>' + esc(o.judul) + '</h2><p class="info">' + esc(o.info || '') + '</p>' +
-          '<table>' + head + body + '</table>' +
-          (o.catatan ? '<p class="cat">' + esc(o.catatan) + '</p>' : '') +
-          '<p class="ft">Dicetak: ' + tgl + ' · YASSA Mobile</p>' +
-          '<script>window.onload=function(){setTimeout(function(){window.focus();window.print()},350)}<\/script></body></html>';
-        var f = document.createElement('iframe');
-        f.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0';
-        document.body.appendChild(f);
-        if (f.contentDocument) {
-          f.contentDocument.open();
-          f.contentDocument.write(html);
-          f.contentDocument.close();
-          setTimeout(function () {
-            try { f.contentWindow && f.contentWindow.focus(); f.contentWindow && f.contentWindow.print(); } catch (e) {}
-            setTimeout(function () { if (f.parentNode) f.parentNode.removeChild(f); }, 4000);
-          }, 400);
-        }
-      };
-    </script>
-    <script type="module" crossorigin src="./app.js"></script>
-    <link rel="stylesheet" crossorigin href="./app.css">
-  </head>
+    <link rel="stylesheet" href="app.css?v=1.1.77" />
+    <script type="module" src="app.js?v=1.1.77"></script>
+  <style id="rek-preview-css">
+.rek-preview{margin:2px 0 10px;padding:12px 14px;border-radius:16px;background:#ecfdf5;border:1.5px solid rgba(16,185,129,.45)}
+.dark .rek-preview{background:rgba(16,185,129,.10);border-color:rgba(16,185,129,.40)}
+.rek-cap{font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#047857}
+.dark .rek-cap{color:#6ee7b7}
+.rek-digits{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:6px;min-height:40px;align-items:center;font-family:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace}
+.rek-group{display:inline-flex;gap:2px}
+.rek-digit{display:inline-block;min-width:20px;text-align:center;font-size:28px;font-weight:800;line-height:1.2;color:#064e3b;animation:rekPop .32s cubic-bezier(.2,1.4,.4,1) both}
+.dark .rek-digit{color:#ecfdf5}
+.rek-empty{font-size:13px;font-weight:600;color:#6b7280}
+.dark .rek-empty{color:#94a3b8}
+.rek-count{margin-top:6px;font-size:11px;font-weight:700;color:#047857}
+.dark .rek-count{color:#6ee7b7}
+@keyframes rekPop{0%{opacity:0;transform:translateY(10px) scale(.4)}60%{opacity:1;transform:translateY(-2px) scale(1.3)}100%{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.rek-digit{animation:none}}
+</style>
+<script id="yassa-cetak-rekap">
+/* 🖨️ Cetak rekap Beranda: membuat dokumen sendiri (kop YASSA + satu tabel) di jendela baru,
+   jadi tidak bergantung pada CSS cetak halaman utama. */
+window.yassaCetakRekap = function (o) {
+  var esc = function (t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  var tgl = new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+  var jam = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }).replace(':', '.');
+  var who = '';
+  try {
+    var ex = function (k) { return parseInt(localStorage.getItem(k + '_exp') || '0', 10) > Date.now() ? (localStorage.getItem(k) || '') : ''; };
+    who = (ex('yassa-fullname') || ex('yassa-username') || '').trim();
+  } catch (e) {}
+  var al = function (i) { return i === 0 ? 'text-align:left' : 'text-align:right'; };
+  var head = '<tr>' + o.kolom.map(function (k, i) { return '<th style="' + al(i) + '">' + esc(k) + '</th>'; }).join('') + '</tr>';
+  var body = (o.baris || []).map(function (r, ri) {
+    var bold = (o.tebal || []).indexOf(ri) > -1, bg = (o.warna || {})[ri];
+    return '<tr' + (bold ? ' class="b"' : '') + (bg ? ' style="background:' + bg + '"' : '') + '>' +
+      r.map(function (c, i) { return '<td style="' + al(i) + '">' + esc(c) + '</td>'; }).join('') + '</tr>';
+  }).join('');
+  var css = '@page{size:A4 portrait;margin:14mm}*{box-sizing:border-box}body{font-family:Arial,Helvetica,sans-serif;color:#0f172a;font-size:11pt;margin:0}' +
+    '.kop{text-align:center}.kop h1{font-size:17pt;letter-spacing:1px;margin:0 0 3px;font-weight:900}.kop p{margin:0;font-size:8.5pt;font-weight:700}' +
+    '.r1{border-top:1.5px solid #0f172a;margin:8px 0 2px}.r2{border-top:3px solid #0f172a;margin:0 0 12px}' +
+    'h2{font-size:13pt;margin:0 0 4px;text-transform:uppercase;letter-spacing:.5px}.info{font-size:9.5pt;color:#334155;margin:0 0 12px}' +
+    'table{width:100%;border-collapse:collapse;font-size:10.5pt}th,td{border:1px solid #334155;padding:5px 8px}' +
+    'th{background:#e2e8f0;-webkit-print-color-adjust:exact;print-color-adjust:exact}tr{page-break-inside:avoid}' +
+    '.b td{font-weight:700;-webkit-print-color-adjust:exact;print-color-adjust:exact}.cat{font-size:9pt;color:#475569;margin-top:10px}.ft{margin-top:14px;padding-top:6px;border-top:1px solid #94a3b8;line-height:1.5;font-size:8.5pt;color:#475569}';
+  var html = '<!doctype html><html lang="id"><head><meta charset="utf-8"><title>' + esc(o.judul) + '</title><style>' + css + '</style></head><body>' +
+    '<div class="kop"><h1>YAYASAN SALAM SATU ASPAL</h1>' +
+    '<p>Jalan H. Mean Raya No. 72 RT 001 RW 002 Kelurahan Karang Timur Kecamatan Karang Tengah Kota Tangerang Provinsi Banten 15157 · 081385009062</p>' +
+    '<p>Email: info@yayasansalamsatuaspal.com | Website: yayasansalamsatuaspal.com</p></div><div class="r1"></div><div class="r2"></div>' +
+    '<h2>' + esc(o.judul) + '</h2><p class="info">' + esc(o.info || '') + (o.info ? ' · ' : '') + 'Sumber data: Aplikasi YASSA Mobile</p>' +
+    '<table>' + head + body + '</table>' +
+    (o.catatan ? '<p class="cat">' + esc(o.catatan) + '</p>' : '') +
+    '<p class="ft"><b>Sumber data:</b> Aplikasi YASSA Mobile — Yayasan Salam Satu Aspal.<br><b>Dicetak oleh:</b> ' + esc(who || '-') + ' pada ' + tgl + ' pukul ' + jam + '. Dokumen ini dihasilkan otomatis oleh sistem dan hanya memuat angka rekap.</p>' +
+    '<script>window.onload=function(){setTimeout(function(){window.focus();window.print()},350)}<\/script></body></html>';
+  var w = null;
+  try { w = window.open('', '_blank'); } catch (e) {}
+  if (w) { w.document.open(); w.document.write(html); w.document.close(); return; }
+  /* cadangan bila pop-up diblokir: cetak lewat iframe tersembunyi */
+  var f = document.createElement('iframe');
+  f.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0';
+  document.body.appendChild(f);
+  f.contentDocument.open(); f.contentDocument.write(html); f.contentDocument.close();
+  setTimeout(function () { try { f.contentWindow.focus(); f.contentWindow.print(); } catch (e) { alert('Cetak gagal. Izinkan pop-up untuk situs ini lalu coba lagi.'); } setTimeout(function () { document.body.removeChild(f); }, 4000); }, 400);
+};
+</script>
+</head>
   <body class="overflow-hidden bg-[#090D16] text-slate-100 antialiased">
+    <!-- BANNER STATUS JARINGAN -->
     <div id="networkStatusBanner" class="network-status-banner offline">
       <span>📡</span>
       <span id="networkStatusText">Koneksi internet terputus</span>
@@ -147,6 +173,7 @@
     </script>
 
     <div id="root">
+      <!-- Initial Splash Screen before React mounts -->
       <div style="position:fixed;inset:0;background-color:#090D16;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:9999;font-family:'Plus Jakarta Sans',sans-serif;">
         <div style="display:flex;align-items:center;gap:6px;margin-bottom:2rem;">
           <h1 style="font-size:2.5rem;font-weight:800;letter-spacing:-0.03em;color:#f8fafc;margin:0;">
@@ -160,6 +187,38 @@
       </div>
     </div>
 
+
+    <!-- PWA Service Worker + Auto-Update -->
+    <script>
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", function () {
+          navigator.serviceWorker
+            .register("service-worker.js")
+            .then(function (reg) {
+              reg.addEventListener("updatefound", function () {
+                var newWorker = reg.installing;
+                if (!newWorker) return;
+                newWorker.addEventListener("statechange", function () {
+                  if (newWorker.state === "installed" && navigator.serviceWorker.controller) {
+                    newWorker.postMessage("SKIP_WAITING");
+                  }
+                });
+              });
+            })
+            .catch(function () {});
+
+          var refreshing = false;
+          navigator.serviceWorker.addEventListener("controllerchange", function () {
+            if (!refreshing) {
+              refreshing = true;
+              window.location.reload();
+            }
+          });
+        });
+      }
+    </script>
+
+    <!-- FIREBASE CLOUD MESSAGING - YASSA Mobile Push Notification -->
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js"></script>
     <script>
@@ -252,10 +311,9 @@
               return;
             }
             notifyHubNotifStatus("granted");
-            const swReg = "serviceWorker" in navigator ? await navigator.serviceWorker.ready : undefined;
             const token = await messaging.getToken({
               vapidKey: YASSA_FCM_CONFIG.FCM_VAPID,
-              serviceWorkerRegistration: swReg
+              serviceWorkerRegistration: await navigator.serviceWorker.ready
             });
             if (token) {
               await subscribeToTopic(token, usernameParam);
@@ -271,8 +329,8 @@
                 navigator.serviceWorker.ready.then(function (reg) {
                   reg.showNotification(notif.title || "YASSA Mobile", {
                     body: notif.body || "",
-                    icon: "https://lh3.googleusercontent.com/d/1FZSJmTNsFSIverDEQz5EIkjPvfOwj8Qp",
-                    badge: "https://lh3.googleusercontent.com/d/1FZSJmTNsFSIverDEQz5EIkjPvfOwj8Qp",
+                    icon: "/yassamobile/icon-192.png",
+                    badge: "/yassamobile/icon-192.png",
                     vibrate: [200, 100, 200]
                   });
                 });
@@ -282,6 +340,5 @@
         }
       } catch (e) {}
     </script>
-
   </body>
 </html>
