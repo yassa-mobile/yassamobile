@@ -100,25 +100,33 @@ window.yassaCetakRekap = function (o) {
     who = (ex('yassa-fullname') || ex('yassa-username') || '').trim();
   } catch (e) {}
   var al = function (i) { return i === 0 ? 'text-align:left' : 'text-align:right'; };
-  var head = '<tr>' + o.kolom.map(function (k, i) { return '<th style="' + al(i) + '">' + esc(k) + '</th>'; }).join('') + '</tr>';
-  var body = (o.baris || []).map(function (r, ri) {
-    var bold = (o.tebal || []).indexOf(ri) > -1, bg = (o.warna || {})[ri];
-    return '<tr' + (bold ? ' class="b"' : '') + (bg ? ' style="background:' + bg + '"' : '') + '>' +
-      r.map(function (c, i) { return '<td style="' + al(i) + '">' + esc(c) + '</td>'; }).join('') + '</tr>';
-  }).join('');
+  var tabel = function (b) {
+    var head = '<tr>' + b.kolom.map(function (k, i) { return '<th style="' + al(i) + '">' + esc(k) + '</th>'; }).join('') + '</tr>';
+    var body = (b.baris || []).map(function (r, ri) {
+      var bold = (b.tebal || []).indexOf(ri) > -1, bg = (b.warna || {})[ri];
+      return '<tr' + (bold ? ' class="b"' : '') + (bg ? ' style="background:' + bg + '"' : '') + '>' +
+        r.map(function (c, i) { return '<td style="' + al(i) + '">' + (i === 0 ? esc(c).replace(/^( +)/, function (m) { return '&nbsp;'.repeat(m.length); }) : esc(c)) + '</td>'; }).join('') + '</tr>';
+    }).join('');
+    return '<table>' + head + body + '</table>';
+  };
+  var isi = (o.bagian && o.bagian.length)
+    ? o.bagian.map(function (b) { return '<h3>' + esc(b.judul) + '</h3>' + tabel(b); }).join('')
+    : tabel(o);
+  var LOGO = 'https://lh3.googleusercontent.com/d/1FZSJmTNsFSIverDEQz5EIkjPvfOwj8Qp';
   var css = '@page{size:A4 portrait;margin:14mm}*{box-sizing:border-box}body{font-family:Arial,Helvetica,sans-serif;color:#0f172a;font-size:11pt;margin:0}' +
-    '.kop{text-align:center}.kop h1{font-size:17pt;letter-spacing:1px;margin:0 0 3px;font-weight:900}.kop p{margin:0;font-size:8.5pt;font-weight:700}' +
+    '.kop{display:flex;align-items:center;gap:10px}.kop .kt{flex:1;text-align:center}.kop .lg,.kop .sp{width:21mm;height:21mm;flex:none}.kop .lg{object-fit:contain}.kop h1{font-size:17pt;letter-spacing:1px;margin:0 0 3px;font-weight:900}.kop p{margin:0;font-size:8.5pt;font-weight:700}' +
+    'h3{font-size:11pt;margin:16px 0 6px;text-transform:uppercase;letter-spacing:.3px;page-break-after:avoid}' +
     '.r1{border-top:1.5px solid #0f172a;margin:8px 0 2px}.r2{border-top:3px solid #0f172a;margin:0 0 12px}' +
     'h2{font-size:13pt;margin:0 0 4px;text-transform:uppercase;letter-spacing:.5px}.info{font-size:9.5pt;color:#334155;margin:0 0 12px}' +
     'table{width:100%;border-collapse:collapse;font-size:10.5pt}th,td{border:1px solid #334155;padding:5px 8px}' +
     'th{background:#e2e8f0;-webkit-print-color-adjust:exact;print-color-adjust:exact}tr{page-break-inside:avoid}' +
     '.b td{font-weight:700;-webkit-print-color-adjust:exact;print-color-adjust:exact}.cat{font-size:9pt;color:#475569;margin-top:10px}.ft{margin-top:14px;padding-top:6px;border-top:1px solid #94a3b8;line-height:1.5;font-size:8.5pt;color:#475569}';
   var html = '<!doctype html><html lang="id"><head><meta charset="utf-8"><title>' + esc(o.judul) + '</title><style>' + css + '</style></head><body>' +
-    '<div class="kop"><h1>YAYASAN SALAM SATU ASPAL</h1>' +
+    '<div class="kop"><img class="lg" src="' + LOGO + '" alt="YASSA" onerror="this.style.visibility=\'hidden\'"><div class="kt"><h1>YAYASAN SALAM SATU ASPAL</h1>' +
     '<p>Jalan H. Mean Raya No. 72 RT 001 RW 002 Kelurahan Karang Timur Kecamatan Karang Tengah Kota Tangerang Provinsi Banten 15157 · 081385009062</p>' +
-    '<p>Email: info@yayasansalamsatuaspal.com | Website: yayasansalamsatuaspal.com</p></div><div class="r1"></div><div class="r2"></div>' +
+    '<p>Email: info@yayasansalamsatuaspal.com | Website: yayasansalamsatuaspal.com</p></div><div class="sp"></div></div><div class="r1"></div><div class="r2"></div>' +
     '<h2>' + esc(o.judul) + '</h2><p class="info">' + esc(o.info || '') + (o.info ? ' · ' : '') + 'Sumber data: Aplikasi YASSA Mobile</p>' +
-    '<table>' + head + body + '</table>' +
+    isi +
     (o.catatan ? '<p class="cat">' + esc(o.catatan) + '</p>' : '') +
     '<p class="ft"><b>Sumber data:</b> Aplikasi YASSA Mobile — Yayasan Salam Satu Aspal.<br><b>Dicetak oleh:</b> ' + esc(who || '-') + ' pada ' + tgl + ' pukul ' + jam + '. Dokumen ini dihasilkan otomatis oleh sistem dan hanya memuat angka rekap.</p>' +
     '<script>window.onload=function(){setTimeout(function(){window.focus();window.print()},350)}<\/script></body></html>';
