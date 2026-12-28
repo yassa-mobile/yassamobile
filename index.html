@@ -51,7 +51,7 @@
     <meta name="theme-color" content="#090D16" />
     <!-- Beri tahu browser: halaman sudah punya mode gelap sendiri (cegah force-dark HP membalik warna) -->
     <meta name="color-scheme" content="dark light" />
-    <style>:root{color-scheme:light}:root.dark{color-scheme:dark}</style>
+    <style>:root{--lightningcss-light:initial;--lightningcss-dark: ;color-scheme:light}:root.dark{--lightningcss-light: ;--lightningcss-dark:initial;color-scheme:dark}</style>
     <link rel="apple-touch-icon" href="https://lh3.googleusercontent.com/d/1FZSJmTNsFSIverDEQz5EIkjPvfOwj8Qp" />
     <link rel="icon" sizes="192x192" href="https://lh3.googleusercontent.com/d/1FZSJmTNsFSIverDEQz5EIkjPvfOwj8Qp" />
     <link rel="icon" sizes="512x512" href="https://lh3.googleusercontent.com/d/1FZSJmTNsFSIverDEQz5EIkjPvfOwj8Qp" />
@@ -69,24 +69,7 @@
     <script src="https://accounts.google.com/gsi/client" async defer></script>
 
     <style>.network-status-banner{z-index:100000;text-align:center;justify-content:center;align-items:center;gap:8px;padding:9px 16px;font-family:Plus Jakarta Sans,sans-serif;font-size:12px;font-weight:700;transition:transform .3s;display:flex;position:fixed;top:0;left:0;right:0;transform:translateY(-100%);box-shadow:0 2px 10px #00000059}.network-status-banner.show{transform:translateY(0)}.network-status-banner.offline{color:#fff;background:#dc2626}.network-status-banner.online{color:#fff;background:#16a34a}@media print{.network-status-banner{display:none!important}}@keyframes yassaLoadingBar{0%{transform:translate(-100%)}50%{transform:translate(100%)}to{transform:translate(-100%)}}</style>
-    <link rel="stylesheet" href="app.css?v=1.1.108" />
-    <script type="module" src="app.js?v=1.1.108"></script>
-  <style id="rek-preview-css">
-.rek-preview{margin:2px 0 10px;padding:12px 14px;border-radius:16px;background:#ecfdf5;border:1.5px solid rgba(16,185,129,.45)}
-.dark .rek-preview{background:rgba(16,185,129,.10);border-color:rgba(16,185,129,.40)}
-.rek-cap{font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#047857}
-.dark .rek-cap{color:#6ee7b7}
-.rek-digits{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:6px;min-height:40px;align-items:center;font-family:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace}
-.rek-group{display:inline-flex;gap:2px}
-.rek-digit{display:inline-block;min-width:20px;text-align:center;font-size:28px;font-weight:800;line-height:1.2;color:#064e3b;animation:rekPop .32s cubic-bezier(.2,1.4,.4,1) both}
-.dark .rek-digit{color:#ecfdf5}
-.rek-empty{font-size:13px;font-weight:600;color:#6b7280}
-.dark .rek-empty{color:#94a3b8}
-.rek-count{margin-top:6px;font-size:11px;font-weight:700;color:#047857}
-.dark .rek-count{color:#6ee7b7}
-@keyframes rekPop{0%{opacity:0;transform:translateY(10px) scale(.4)}60%{opacity:1;transform:translateY(-2px) scale(1.3)}100%{opacity:1;transform:none}}
-@media (prefers-reduced-motion:reduce){.rek-digit{animation:none}}
-</style>
+  <style id="rek-preview-css">.rek-preview{background:#ecfdf5;border:1.5px solid #10b98173;border-radius:16px;margin:2px 0 10px;padding:12px 14px}.dark .rek-preview{background:#10b9811a;border-color:#10b98166}.rek-cap{letter-spacing:.08em;text-transform:uppercase;color:#047857;font-size:10px;font-weight:800}.dark .rek-cap{color:#6ee7b7}.rek-digits{flex-wrap:wrap;align-items:center;gap:6px 14px;min-height:40px;margin-top:6px;font-family:JetBrains Mono,ui-monospace,Menlo,Consolas,monospace;display:flex}.rek-group{gap:2px;display:inline-flex}.rek-digit{text-align:center;color:#064e3b;min-width:20px;font-size:28px;font-weight:800;line-height:1.2;animation:.32s cubic-bezier(.2,1.4,.4,1) both rekPop;display:inline-block}.dark .rek-digit{color:#ecfdf5}.rek-empty{color:#6b7280;font-size:13px;font-weight:600}.dark .rek-empty{color:#94a3b8}.rek-count{color:#047857;margin-top:6px;font-size:11px;font-weight:700}.dark .rek-count{color:#6ee7b7}@keyframes rekPop{0%{opacity:0;transform:translateY(10px)scale(.4)}60%{opacity:1;transform:translateY(-2px)scale(1.3)}to{opacity:1;transform:none}}@media (prefers-reduced-motion:reduce){.rek-digit{animation:none}}</style>
 <script id="yassa-cetak-rekap">
 /* 🖨️ Cetak rekap Beranda: membuat dokumen sendiri (kop YASSA + satu tabel) di jendela baru,
    jadi tidak bergantung pada CSS cetak halaman utama. */
@@ -124,7 +107,7 @@ window.yassaCetakRekap = function (o) {
     'table{width:100%;border-collapse:collapse;font-size:10.5pt}th,td{border:1px solid #334155;padding:5px 8px}' +
     'th{background:#e2e8f0;-webkit-print-color-adjust:exact;print-color-adjust:exact}tr{page-break-inside:avoid}' +
     '.b td{font-weight:700;-webkit-print-color-adjust:exact;print-color-adjust:exact}.cat{font-size:9pt;color:#475569;margin-top:10px}.ft{margin-top:14px;padding-top:6px;border-top:1px solid #94a3b8;line-height:1.5;font-size:8.5pt;color:#475569}';
-  var html = '<!doctype html><html lang="id"><head><meta charset="utf-8"><title>' + esc(o.judul) + '</title><style>' + css + '</style></head><body>' +
+  var html = '<!doctype html><html lang="id"><head><meta charset="utf-8"><title>' + esc(o.judul) + '</title><style>' + css + '</style><\/head><body>' +
     '<div class="kop"><img class="lg" src="' + LOGO + '" alt="YASSA" onerror="this.style.visibility=\'hidden\'"><div class="kt"><h1>YAYASAN SALAM SATU ASPAL</h1>' +
     '<p>Jalan H. Mean Raya No. 72 RT 001 RW 002 Kelurahan Karang Timur Kecamatan Karang Tengah Kota Tangerang Provinsi Banten 15157 · 081385009062</p>' +
     '<p>Email: info@yayasansalamsatuaspal.com | Website: yayasansalamsatuaspal.com</p></div><div class="sp"></div></div><div class="r1"></div><div class="r2"></div>' +
@@ -144,6 +127,8 @@ window.yassaCetakRekap = function (o) {
   setTimeout(function () { try { f.contentWindow.focus(); f.contentWindow.print(); } catch (e) { alert('Cetak gagal. Izinkan pop-up untuk situs ini lalu coba lagi.'); } setTimeout(function () { document.body.removeChild(f); }, 4000); }, 400);
 };
 </script>
+  <script type="module" crossorigin src="./app.js?v=1.1.112"></script>
+  <link rel="stylesheet" crossorigin href="./app.css?v=1.1.112">
 </head>
   <body class="overflow-hidden bg-[#090D16] text-slate-100 antialiased">
     <!-- BANNER STATUS JARINGAN -->
@@ -351,5 +336,6 @@ window.yassaCetakRekap = function (o) {
         }
       } catch (e) {}
     </script>
+
   </body>
 </html>
